@@ -1,0 +1,22 @@
+[
+  { "name": "the example in the spec", "text": "ABP 2 x Cuaderno rayado 7c19e0a4, Tapa dura 5b20d1\n1 x Caja de lápices 91f3d2b8, 6 x Rojo c40a17, 6 x Azul 0e8d52\nEntrega: retiro\nPago: efectivo\nNombre: Ana\nNota: sin bolsa", "products": ["2 7c19e0a4 5b20d1", "1 91f3d2b8 6*c40a17 6*0e8d52"], "details": { "mode": "retiro", "payment": "efectivo", "name": "Ana", "note": "sin bolsa" } },
+  { "name": "codes without names", "text": "ABP 1 x 3da85f16", "products": ["1 3da85f16"] },
+  { "name": "an appointment", "text": "ABP 1 x Consulta general 4e8b03d7, Martes 5 de enero de 2027 11.00 a93c1f", "products": ["1 4e8b03d7 a93c1f"] },
+  { "name": "tolerated: 1x, ×, bullet, final dot", "text": "ABP 1x Anotador 3da85f16.\r\n- 2 × Anotador 3da85f16", "products": ["1 3da85f16", "2 3da85f16"] },
+  { "name": "accents in labels and values", "text": "ABP 1 x Anotador 3da85f16\nEntrega: Envío\nDirección: Calle 1 234", "products": ["1 3da85f16"], "details": { "mode": "envio", "address": "Calle 1 234" } },
+  { "name": "not ABP", "text": "Hola, quiero un anotador", "errors": ["not_abp"] },
+  { "name": "no code", "text": "ABP 1 x Anotador", "errors": ["unreadable_product"] },
+  { "name": "one bad line voids the order", "text": "ABP 1 x Anotador 3da85f16\n1 x Cuaderno rayado", "errors": ["unreadable_product"] },
+  { "name": "a product without quantity", "text": "ABP 1 x Anotador 3da85f16\nCuaderno rayado 7c19e0a4", "errors": ["unreadable_product"] },
+  { "name": "zero", "text": "ABP 0 x Anotador 3da85f16", "errors": ["unreadable_product"] },
+  { "name": "negative", "text": "ABP 1 x Anotador 3da85f16\n-1 x Anotador 3da85f16", "errors": ["unreadable_product"] },
+  { "name": "more than 999", "text": "ABP 1000 x Anotador 3da85f16", "errors": ["unreadable_product"] },
+  { "name": "leading zero", "text": "ABP 01 x Anotador 3da85f16", "errors": ["unreadable_product"] },
+  { "name": "a missing comma leaves two codes together", "text": "ABP 1 x Cuaderno rayado 7c19e0a4 Tapa dura 5b20d1", "errors": ["unreadable_product"] },
+  { "name": "a price after the code", "text": "ABP 1 x Anotador 3da85f16 $ 2.100", "errors": ["unreadable_product"] },
+  { "name": "the same choice twice", "text": "ABP 1 x Cuaderno rayado 7c19e0a4, Tapa dura 5b20d1, Tapa dura 5b20d1", "errors": ["unreadable_product"] },
+  { "name": "unknown payment is asked again", "text": "ABP 1 x Anotador 3da85f16\nPago: cheque", "products": ["1 3da85f16"], "issues": ["unknown_value"] },
+  { "name": "two names: neither is used", "text": "ABP 1 x Anotador 3da85f16\nNombre: Ana\nNombre: Luis", "products": ["1 3da85f16"], "issues": ["repeated_detail"] },
+  { "name": "a link in the note", "text": "ABP 1 x Anotador 3da85f16\nNota: mirá https://example.com", "products": ["1 3da85f16"], "issues": ["link_in_note"] },
+  { "name": "a total is ignored and reported", "text": "ABP 1 x Anotador 3da85f16\nTotal: $ 1", "products": ["1 3da85f16"], "issues": ["unknown_line"] }
+]

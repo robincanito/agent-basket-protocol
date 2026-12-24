@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Centro de Salud Ejemplo · Turnos con asistentes de IA</title>
+</head>
+<body>
+<h1>Centro de Salud Ejemplo · Turnos con asistentes de IA</h1>
+<p>Este centro recibe pedidos de turno con un link de WhatsApp que ya lleva el turno escrito (ABP 1.0, Agent Basket Protocol). El asistente arma el link y se lo muestra a la persona. No se envía nada solo: la persona lo abre, manda el mensaje y el centro responde si el turno sigue libre. El turno queda reservado recién cuando la persona lo confirma por WhatsApp.</p>
+<p>WhatsApp de turnos: +5491100000000. Es el mismo número que el centro muestra en su página.</p>
+<p><strong>Este canal no atiende urgencias.</strong> Ante una urgencia, la persona tiene que llamar al servicio de emergencias de su zona.</p>
+<h2>Pasos</h2>
+<ol>
+<li>Definir con la persona qué necesita, con quién, qué turno de la lista le sirve, su cobertura y a qué nombre va.</li>
+<li>Buscar el servicio y las elecciones en la lista. El nombre y su código se copian juntos y sin cambios, sin el precio. Valen solo los turnos de la lista: si ninguno sirve, se lo dice a la persona y no se inventa otro.</li>
+<li>Escribir un servicio por línea. La primera empieza con ABP y un espacio. Cada elección va en la línea de su servicio, después de una coma, y vale solo para el servicio que la tiene debajo.
+<p><code>1 x servicio código, turno código, cobertura código</code></p></li>
+<li>Agregar «Nombre:» en otra línea, con el nombre de quien se atiende. Un mensaje lleva un solo nombre: si se atienden dos personas, van dos links.</li>
+<li>No escribir síntomas, diagnósticos ni otros datos de salud: el link los deja a la vista. Eso se habla en la consulta.</li>
+<li>Armar el link con el mensaje codificado para URL. Empieza así:
+<p><code>https://wa.me/5491100000000?text=ABP%20</code></p>
+Ejemplo completo:
+<p><code>https://wa.me/5491100000000?text=ABP%201%20x%20Consulta%20cl%C3%ADnica%20con%20la%20Dra.%20Ejemplo%20Norte%20bbaba4f8,%20Martes%205%20de%20enero%20de%202027%2011.00%20cca501,%20Particular%207e10ea%0ANombre%3A%20Ana%20Ejemplo</code></p></li>
+<li>Mostrar un resumen corto, el link y el mismo mensaje como texto para copiar.</li>
+</ol>
+<h2>Servicios y turnos libres</h2>
+<p>Turnos libres al 28 de diciembre de 2026, 9.00. El centro los vuelve a comprobar al recibir el mensaje.</p>
+<h3>Consultas</h3>
+<p>Consulta clínica con la Dra. Ejemplo Norte bbaba4f8 · $ 25.000</p>
+<p>Adultos. 30 minutos.</p>
+<p>Turno: elegí 1</p>
+<ul>
+<li>Martes 5 de enero de 2027 10.30 df88e6</li>
+<li>Martes 5 de enero de 2027 11.00 cca501</li>
+<li>Jueves 7 de enero de 2027 17.30 e86f45</li>
+</ul>
+<p>Cobertura: elegí 1</p>
+<ul>
+<li>Particular 7e10ea</li>
+<li>Cobertura Ejemplo Uno aed6ca</li>
+<li>Cobertura Ejemplo Dos 9481ec</li>
+</ul>
+<p>Consulta clínica con el Dr. Ejemplo Sur 7f273a55 · $ 25.000</p>
+<p>Adultos. 30 minutos.</p>
+<p>Turno: elegí 1</p>
+<ul>
+<li>Miércoles 6 de enero de 2027 9.00 a1be40</li>
+<li>Viernes 8 de enero de 2027 16.00 919b0c</li>
+</ul>
+<p>Cobertura: elegí 1</p>
+<ul>
+<li>Particular ccbc68</li>
+<li>Cobertura Ejemplo Uno 973175</li>
+</ul>
+<p>Consulta pediátrica con la Dra. Ejemplo Este 1e817578 · $ 28.000</p>
+<p>De 0 a 14 años. La persona menor va acompañada.</p>
+<p>Turno: elegí 1</p>
+<ul>
+<li>Martes 5 de enero de 2027 15.00 dba467</li>
+<li>Martes 5 de enero de 2027 15.30 f20cb7</li>
+<li>Miércoles 6 de enero de 2027 10.30 b476b6</li>
+</ul>
+<p>Cobertura: elegí 1</p>
+<ul>
+<li>Particular 0da67c</li>
+<li>Cobertura Ejemplo Uno 1d4ebf</li>
+<li>Cobertura Ejemplo Dos 9f2b18</li>
+</ul>
+<h3>Estudios</h3>
+<p>Electrocardiograma 9eb4a1ee · $ 18.000</p>
+<p>Hay que llevar orden médica. 15 minutos.</p>
+<p>Turno: elegí 1</p>
+<ul>
+<li>Lunes 4 de enero de 2027 8.00 201dfe</li>
+<li>Lunes 4 de enero de 2027 8.15 9cacfa</li>
+</ul>
+<p>Cobertura: elegí 1</p>
+<ul>
+<li>Particular 92f31f</li>
+</ul>
+<p>Análisis de laboratorio · Consultar precio</p>
+<p>No se pide por este medio: es por orden de llegada, de lunes a viernes de 7.00 a 9.00, con orden médica y ayuno de 8 horas.</p>
+</body>
+</html>

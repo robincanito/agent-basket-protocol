@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Papelería Ejemplo · Pedidos con asistentes de IA</title>
+</head>
+<body>
+<h1>Papelería Ejemplo · Pedidos con asistentes de IA</h1>
+<p>Este local recibe pedidos con un link de WhatsApp que ya lleva los productos escritos (ABP 1.0, Agent Basket Protocol). El asistente arma el link y se lo muestra a la persona. No se envía nada solo: la persona lo abre, manda el mensaje, recibe el resumen con los precios y confirma.</p>
+<p>WhatsApp de pedidos: +5491100000000. Es el mismo número que el local muestra en su página.</p>
+<h2>Pasos</h2>
+<ol>
+<li>Definir con la persona los productos, las elecciones, si es retiro o envío, cómo paga y a qué nombre va. Un mensaje lleva un solo nombre.</li>
+<li>Buscar cada producto y cada elección en la lista. El nombre y su código se copian juntos y sin cambios, sin el precio.</li>
+<li>Escribir un producto por línea. La primera empieza con ABP y un espacio. Cada elección va en la línea de su producto, después de una coma, y vale solo para el producto que la tiene debajo.
+<p><code>cantidad x producto código, elección código</code></p>
+Si la elección es por unidades, adelante va cuántas lleva cada producto: <code>2 x elección código</code>. Hasta 30 líneas y 1.500 caracteres.</li>
+<li>Agregar, si la persona los dio, uno por línea: «Entrega: retiro» o «Entrega: envio»; «Pago: efectivo», «Pago: transferencia» o «Pago: link»; «Nombre:»; «Direccion:»; y una sola «Nota:», corta y sin enlaces.</li>
+<li>Armar el link con el mensaje codificado para URL. Empieza así:
+<p><code>https://wa.me/5491100000000?text=ABP%20</code></p>
+Ejemplo completo:
+<p><code>https://wa.me/5491100000000?text=ABP%202%20x%20Cuaderno%20rayado%207c19e0a4,%20Tapa%20dura%205b20d1%0A1%20x%20Caja%20de%20l%C3%A1pices%2091f3d2b8,%206%20x%20Rojo%20c40a17,%206%20x%20Azul%200e8d52%0AEntrega:%20retiro%0APago:%20efectivo%0ANombre:%20Ana%0ANota:%20sin%20bolsa</code></p></li>
+<li>Mostrar un resumen corto, el link y el mismo mensaje como texto para copiar.</li>
+</ol>
+<h2>Productos</h2>
+<p>Lista generada el 23 de diciembre de 2026. El local vuelve a comprobar precios y disponibilidad al recibir el mensaje.</p>
+<h3>Cuadernos</h3>
+<p>Cuaderno rayado 7c19e0a4 · $ 4.500</p>
+<p>80 hojas.</p>
+<p>Tapa: elegí 1 opción</p>
+<ul>
+<li>Tapa dura 5b20d1 · +$ 800</li>
+<li>Tapa blanda e6071c</li>
+</ul>
+<p>Anotador 3da85f16 · $ 2.100</p>
+<p>Sin elecciones: va solo.</p>
+<h3>Lápices</h3>
+<p>Caja de lápices 91f3d2b8 · $ 6.000</p>
+<p>Doce lápices, en los colores que elija la persona.</p>
+<p>Colores: elegí 12 unidades · por unidades</p>
+<ul>
+<li>Rojo c40a17</li>
+<li>Azul 0e8d52</li>
+<li>Verde 7f13b9</li>
+</ul>
+</body>
+</html>
