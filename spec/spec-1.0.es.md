@@ -87,7 +87,7 @@ El formato del link es el de la mensajería, no de ABP: <https://faq.whatsapp.co
 - El número DEBE coincidir con el que el negocio muestra a las personas.
 - NO DEBE pedirle al asistente nada ajeno al pedido.
 
-Hay una página completa en [example.html](example.html), con un negocio inventado.
+Hay una página completa en [example-1.0.html](example-1.0.html), con un negocio inventado.
 
 ## 5. Lector
 

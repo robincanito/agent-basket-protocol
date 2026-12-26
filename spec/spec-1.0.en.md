@@ -87,7 +87,7 @@ The link format belongs to the messaging service, not to ABP: <https://faq.whats
 - The number MUST match the one the business shows to people.
 - The page MUST NOT ask the assistant for anything unrelated to the order.
 
-There is a complete page in [example.html](example.html), in Spanish and with an invented business.
+There is a complete page in [example-1.0.html](example-1.0.html), in Spanish and with an invented business.
 
 ## 5. Reader
 

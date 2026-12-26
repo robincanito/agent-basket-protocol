@@ -1,12 +1,12 @@
 # ABP, Agent Basket Protocol
 
-**An open protocol for agentic commerce by message.** An AI assistant prepares an order for a person, using a text page and a message.
+**A lightweight, open protocol for agentic commerce by message.** An AI assistant prepares an order for a person, using a text page and a message.
 
 An order is anything a person picks from a list: products, services or appointments. The business publishes a plain page with that list and its codes. The assistant reads it, agrees the order with the person and builds a messaging link with the order already written. The person opens the link, sends the message and confirms the summary they get back.
 
 The business needs a page and a messaging number. The person installs nothing.
 
-> **Version 1.0**, December 2026. Later 1.x readers keep accepting these messages.
+> **Version 1.1, draft**, December 2026: shorter codes, and a name and a total that catch mistakes. It may change until businesses have used it with real orders. [1.0](spec/spec-1.0.en.md) stays valid, and 1.1 readers accept its messages. [What changed](spec/spec-1.1.en.md#8-versions).
 
 ## Where it fits in agentic commerce
 
@@ -22,7 +22,7 @@ ABP is for them. It covers one step, from the conversation to an order:
 
 No API, no online checkout, no integration with each assistant. To start, a business needs a text page and a messaging number.
 
-1. Copy [the example page](spec/example.html) and put in your number, your list and an example link. Give each product 8 random hexadecimal digits and each choice 6, and do not change them afterwards.
+1. Copy [the example page](spec/example.html) and put in your number, your list and an example link. Give each product and each choice its own code: `node reader/cli.mjs codes 20` makes 20. Do not change them afterwards, and do not reuse them.
 2. Publish it and check it: `node reader/cli.mjs page https://your-site.example/llm/`.
 3. Give the address to an assistant that can open web pages, and ask for something on the list.
 
@@ -48,21 +48,32 @@ If you already run an online checkout, look at those two first. If you sell by m
 The assistant writes this message:
 
 ```
-ABP 2 x Cuaderno rayado 7c19e0a4, Tapa dura 5b20d1
-1 x Caja de lápices 91f3d2b8, 6 x Rojo c40a17, 6 x Azul 0e8d52
+ABP
+2 x Cuaderno rayado [TJMC], Tapa dura [NBKW]
+1 x Caja de lápices [XRBG], 6 x Rojo [ZBTG], 6 x Azul [CMHC]
+/ABP
+Total: 16600
 Entrega: retiro
 Pago: efectivo
 Nombre: Ana
 ```
 
-A person can read it, and the business resolves every line by its code. Prices never travel in the message: the business applies the current ones. If one line cannot be read, nothing is ordered.
+A person can read it, and a program can check it:
+
+- **The code** says which product it is. Its last letter catches copying mistakes.
+- **The name** has to agree with the code. If they differ, nothing is ordered.
+- **The total** only warns: the business always applies its current prices.
+
+If one line cannot be read, nothing is ordered.
 
 ## Appointments and services
 
 The same format covers anything with a list of options. In [this example](examples/appointments.html), an invented clinic publishes its services, open slots and coverage. The person asks an assistant for a slot that suits them, and the assistant writes:
 
 ```
-ABP 1 x Consulta clínica con la Dra. Ejemplo Norte bbaba4f8, Martes 5 de enero de 2027 11.00 cca501, Particular 7e10ea
+ABP
+1 x Consulta clínica con la Dra. Ejemplo Norte [SHZT], Martes 5 de enero de 2027 11.00 [RGXJ], Particular [XVBR]
+/ABP
 Nombre: Ana Ejemplo
 ```
 
@@ -76,8 +87,8 @@ Property viewings, repairs, classes or table bookings can use the same format.
 
 ## Read it
 
-- [Specification in English](spec/spec-1.0.en.md)
-- [Especificación en castellano](spec/spec-1.0.es.md)
+- [Specification in English](spec/spec-1.1.en.md)
+- [Especificación en castellano](spec/spec-1.1.es.md)
 - [Example page](spec/example.html), with an invented business
 
 ## Check your page, read a message
@@ -87,10 +98,11 @@ Property viewings, repairs, classes or table bookings can use the same format.
 ```
 node reader/cli.mjs page spec/example.html
 node reader/cli.mjs message message.txt --page spec/example.html
+node reader/cli.mjs codes 20
 node --test tests/reader.test.mjs
 ```
 
-`page` takes a file or a URL and lists what breaks the specification. `message` takes a file with the message or the link, and shows which products it resolves to. It checks codes and units; the page text is not enough to check prices, stock or how many choices are allowed.
+`page` takes a file or a URL and lists what breaks the specification. `message` takes a file with the message or the link, and shows which products it resolves to. It checks codes, names, units and the total; the page text is not enough to check stock or how many choices are allowed. `codes` makes new codes with their check letter.
 
 To build your own reader, start from `reader/abp.mjs`: `readMessage` reads the text and `resolveOrder` applies your current catalog. `tests/messages.json` lists messages with the expected result, for readers in other languages.
 
@@ -101,6 +113,8 @@ ABP does not take payments, reserve stock or identify anyone. It is not for emer
 ## Known limits
 
 - An assistant can ignore the instructions on the page. The reader has to reject what it cannot resolve.
+- An assistant can misunderstand the person and write the wrong order without a mistake. No code can tell: that is what the summary and the confirmation are for.
+- Assistants do not always notice that an order goes over a limit. The reader has to check it.
 - Some apps do not open links written by the assistant. That is why the message is also shown as text to copy.
 - Labels such as `Entrega` and `Pago` exist only in Spanish in this version.
 
@@ -122,7 +136,7 @@ ArgentoBot publishes the official versions of ABP, in this repository. You can s
 |---|---|
 | Specification and this README | [CC BY 4.0](spec/LICENSE) |
 | `reader/` and `tests/` | [Apache 2.0](LICENSE) |
-| `spec/example.html` and `examples/` | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): copy it without attribution |
+| The example pages in `spec/` and `examples/` | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): copy it without attribution |
 
 You do not need to credit anyone to implement ABP. If you share or adapt the specification, credit ArgentoBot, link to the license and say what you changed.
 

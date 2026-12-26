@@ -8,42 +8,55 @@
 </head>
 <body>
 <h1>Papelería Ejemplo · Pedidos con asistentes de IA</h1>
-<p>Este local recibe pedidos con un link de WhatsApp que ya lleva los productos escritos (ABP 1.0, Agent Basket Protocol). El asistente arma el link y se lo muestra a la persona. No se envía nada solo: la persona lo abre, manda el mensaje, recibe el resumen con los precios y confirma.</p>
+<p>Este local recibe pedidos con un link de WhatsApp que ya lleva los productos escritos (ABP 1.1, Agent Basket Protocol). El asistente arma el link y se lo muestra a la persona. No se envía nada solo: la persona lo abre, manda el mensaje, recibe el resumen con los precios y confirma.</p>
 <p>WhatsApp de pedidos: +5491100000000. Es el mismo número que el local muestra en su página.</p>
 <h2>Pasos</h2>
 <ol>
 <li>Definir con la persona los productos, las elecciones, si es retiro o envío, cómo paga y a qué nombre va. Un mensaje lleva un solo nombre.</li>
-<li>Buscar cada producto y cada elección en la lista. El nombre y su código se copian juntos y sin cambios, sin el precio.</li>
-<li>Escribir un producto por línea. La primera empieza con ABP y un espacio. Cada elección va en la línea de su producto, después de una coma, y vale solo para el producto que la tiene debajo.
-<p><code>cantidad x producto código, elección código</code></p>
-Si la elección es por unidades, adelante va cuántas lleva cada producto: <code>2 x elección código</code>. Hasta 30 líneas y 1.500 caracteres.</li>
+<li>Buscar cada producto y cada elección en la lista. El nombre se copia igual, junto con el código que tiene al lado entre corchetes y sin el precio. Los códigos no se inventan ni se completan de memoria, y van solo en el mensaje: en la charla no hace falta mostrarlos.</li>
+<li>Contar en cada respuesta. Si una elección va por unidades, el resumen muestra la cuenta: «Caja de lápices, 12 de 12: 6 x Rojo, 6 x Azul». Si la cuenta no da, se avisa y la persona decide.</li>
+<li>Separar los productos. El mismo producto con otras elecciones va en otra línea. Si no queda claro, se pregunta.</li>
+<li>Escribir el mensaje. Entre <code>ABP</code> y <code>/ABP</code> va un producto por línea. Cada elección va en la línea de su producto, después de una coma, y vale solo para el producto que la tiene debajo.
+<p><code>cantidad x producto [código], elección [código]</code></p>
+Si la elección es por unidades, adelante va cuántas lleva cada producto: <code>2 x elección [código]</code>. Hasta 30 líneas y 1.500 caracteres.</li>
+<li>Debajo de <code>/ABP</code>, escribir «Total:» con la suma de los productos, sin puntos ni signo y sin el envío. Se vuelve a calcular con cada cambio. Sirve para notar un error: el precio que vale es el que responde el local.</li>
 <li>Agregar, si la persona los dio, uno por línea: «Entrega: retiro» o «Entrega: envio»; «Pago: efectivo», «Pago: transferencia» o «Pago: link»; «Nombre:»; «Direccion:»; y una sola «Nota:», corta y sin enlaces.</li>
-<li>Armar el link con el mensaje codificado para URL. Empieza así:
-<p><code>https://wa.me/5491100000000?text=ABP%20</code></p>
+<li>Armar el link con el mensaje codificado para URL, incluidos los corchetes: %5B y %5D. Empieza así:
+<p><code>https://wa.me/5491100000000?text=ABP</code></p>
 Ejemplo completo:
-<p><code>https://wa.me/5491100000000?text=ABP%202%20x%20Cuaderno%20rayado%207c19e0a4,%20Tapa%20dura%205b20d1%0A1%20x%20Caja%20de%20l%C3%A1pices%2091f3d2b8,%206%20x%20Rojo%20c40a17,%206%20x%20Azul%200e8d52%0AEntrega:%20retiro%0APago:%20efectivo%0ANombre:%20Ana%0ANota:%20sin%20bolsa</code></p></li>
-<li>Mostrar un resumen corto, el link y el mismo mensaje como texto para copiar.</li>
+<pre>ABP
+2 x Cuaderno rayado [TJMC], Tapa dura [NBKW]
+1 x Caja de lápices [XRBG], 6 x Rojo [ZBTG], 6 x Azul [CMHC]
+/ABP
+Total: 16600
+Entrega: retiro
+Pago: efectivo
+Nombre: Ana
+Nota: sin bolsa</pre>
+<p><code>https://wa.me/5491100000000?text=ABP%0A2%20x%20Cuaderno%20rayado%20%5BTJMC%5D,%20Tapa%20dura%20%5BNBKW%5D%0A1%20x%20Caja%20de%20l%C3%A1pices%20%5BXRBG%5D,%206%20x%20Rojo%20%5BZBTG%5D,%206%20x%20Azul%20%5BCMHC%5D%0A%2FABP%0ATotal%3A%2016600%0AEntrega%3A%20retiro%0APago%3A%20efectivo%0ANombre%3A%20Ana%0ANota%3A%20sin%20bolsa</code></p></li>
+<li>Mostrar un resumen corto con ese total, el link y el mismo mensaje como texto para copiar.</li>
+<li>Si la persona cambia algo después, el link anterior ya no sirve: en esa misma respuesta va el nuevo, con el pedido completo.</li>
 </ol>
 <h2>Productos</h2>
 <p>Lista generada el 23 de diciembre de 2026. El local vuelve a comprobar precios y disponibilidad al recibir el mensaje.</p>
 <h3>Cuadernos</h3>
-<p>Cuaderno rayado 7c19e0a4 · $ 4.500</p>
+<p>Cuaderno rayado [TJMC] · $ 4.500</p>
 <p>80 hojas.</p>
 <p>Tapa: elegí 1 opción</p>
 <ul>
-<li>Tapa dura 5b20d1 · +$ 800</li>
-<li>Tapa blanda e6071c</li>
+<li>Tapa dura [NBKW] · +$ 800</li>
+<li>Tapa blanda [VRKG]</li>
 </ul>
-<p>Anotador 3da85f16 · $ 2.100</p>
+<p>Anotador [LXVD] · $ 2.100</p>
 <p>Sin elecciones: va solo.</p>
 <h3>Lápices</h3>
-<p>Caja de lápices 91f3d2b8 · $ 6.000</p>
+<p>Caja de lápices [XRBG] · $ 6.000</p>
 <p>Doce lápices, en los colores que elija la persona.</p>
 <p>Colores: elegí 12 unidades · por unidades</p>
 <ul>
-<li>Rojo c40a17</li>
-<li>Azul 0e8d52</li>
-<li>Verde 7f13b9</li>
+<li>Rojo [ZBTG]</li>
+<li>Azul [CMHC]</li>
+<li>Verde [SPRJ]</li>
 </ul>
 </body>
 </html>
