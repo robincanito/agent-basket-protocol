@@ -78,11 +78,13 @@ export function checkPage(html) {
     for (const { name, code } of [product, ...choices]) {
       const letters = /^[A-Z]/.test(code);
       if (letters && !isSound(code)) warnings.push(`The check letter of a code does not match: ${name} [${code}].`);
-      if (/^\d+\s*[x×]\s/i.test(name)) errors.push(`The name starts like a quantity: ${name}.`);
+      if (/^[+-]?\d+\s*[x×](\s|$)/i.test(name)) errors.push(`The name is or starts like a quantity: ${name}.`);
       if (letters ? /[[\]&#+%?]/.test(name) : /[,&#+%?]/.test(name)) errors.push(`The name has a sign that breaks the message or the link: ${name}.`);
       if (!letters && name.split(" ").some((w) => /^(?:[0-9a-f]{6}|[0-9a-f]{8})$/i.test(w))) errors.push(`A word in the name looks like a code: ${name}.`);
     }
   }
+  const all = catalog.products.flatMap((p) => [p, ...p.groups.flatMap((g) => g.choices)]);
+  if (new Set(all.map((x) => /^[A-Z]/.test(x.code))).size > 1) errors.push(`The page mixes 1.0 and 1.1 codes: ${all.filter((x) => !/^[A-Z]/.test(x.code)).map((x) => `${x.name} ${x.code}`).join(", ")}.`);
   for (const link of links) if (!readLink(link)) errors.push(`A link on the page cannot be decoded: ${link.slice(0, 80)}…`);
   const examples = links.map(readLink).filter((l) => l && l.message.trim() !== "ABP");
   if (links.length && !examples.length) errors.push("There is no complete example link.");

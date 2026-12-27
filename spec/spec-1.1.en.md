@@ -63,9 +63,9 @@ Optional, one per line, after the basket. Labels and values are literal and in S
 
 | Label | Meaning | Values |
 |---|---|---|
-| `Total:` | sum of the products, without delivery | digits only, such as `16600`; with cents, `16600.50` |
+| `Total:` | sum of the products, without delivery | digits 0 to 9 only, such as `16600`; with cents, `16600.50` |
 | `Entrega:` | fulfilment | `retiro` (pickup) or `envio` (delivery) |
-| `Pago:` | payment | `efectivo` (cash), `transferencia` (bank transfer) or `link` (online payment link) |
+| `Pago:` | payment | `efectivo` (cash), `transferencia` (bank transfer), `link` (online payment link) or another one the page publishes |
 | `Nombre:` | name | text. One name per message: two people need two links |
 | `Direccion:` | address | text, with `envio` |
 | `Nota:` | note | only one, single line, no links. It does not change products or prices |
@@ -93,6 +93,7 @@ Four letters give 6,859 sound codes. A business that runs out of them uses longe
 - The number is complete, in international format, digits only.
 - The message is URL encoded, with `%20` for spaces, `%0A` for line breaks, and `%5B` and `%5D` for the brackets.
 - The assistant MUST use the number on the page, not one found elsewhere.
+- It SHOULD show it as a plain link and not as a button: with a button, some apps ask for one more confirmation.
 - It SHOULD also show the message as text, to copy if the link does not open.
 - If the order changes, the assistant MUST give a new link with the whole order.
 
@@ -104,8 +105,9 @@ The link format belongs to the messaging service, not to ABP: <https://faq.whats
 - It MUST be readable without JavaScript and start with the instructions.
 - It MUST include the business name, the number, the beginning of the link, a complete example and the product list.
 - Each product MUST show its name and its code in brackets exactly as they are copied, and its price. Its description SHOULD be included.
-- Choices go under their product with their rule: how many to pick, and whether they go by units. The page SHOULD state when a product has no choices.
-- Names MUST NOT contain square brackets or signs that break a link, or start like a quantity, such as `2 x 1`.
+- Choices go under their product with their rule: how many to pick, whether they go by units and how many of each one, if there is a limit. The page SHOULD state when a product has no choices.
+- The price of a choice adds to the price of the product and is shown with `+`. If it replaces it instead, as in a variant, the page MUST say so.
+- Names MUST NOT contain square brackets or signs that break a link, and MUST NOT be or start like a quantity: instead of `2 x 1` or `2x`, `2x1` or `2-x`.
 - The page SHOULD ask the assistant to:
   - keep the codes for the message and leave them out of the conversation;
   - show the count when there is a limit, such as `12 of 12`, and let the person decide what to remove;
@@ -123,22 +125,23 @@ There is a complete page in [example.html](example.html), in Spanish and with an
 **What decides**
 
 - It MUST resolve by exact code, in upper or lower case.
-- It MUST compare each name with the current name of its code, and reject the order if they differ. The comparison ignores accents, case, signs and spaces. The name MUST NOT be used to choose another product.
+- It MUST compare each name with the current name of its code, and reject the order if they differ. The comparison ignores accents, case, signs and spaces, and takes the forms of one character as equal, such as `½` and `1/2` (NFKD). The name MUST NOT be used to choose another product.
 - It MUST apply current names and prices, never those in the message.
 - It MUST check availability when the message arrives, and again on confirmation.
 - It MUST ask for explicit confirmation after the summary.
 
 **What stops the order**
 
-- **All or nothing:** if a product line cannot be read, a code does not exist or belongs to another product, or a name does not agree, it MUST NOT offer a partial order.
-- If there are more or fewer choices than the rule allows, it MUST say in which group, the limit and how many came. It MAY show the summary so the person can fix it, but MUST NOT let them confirm until then.
-- If `Total:` differs from the current one, it SHOULD say so and go on. A total that is missing or cannot be read changes nothing.
+- **All or nothing:** if a product line cannot be read, a code does not exist or belongs to another product, a name does not agree, or a choice that does not go by units comes with more than 1, it MUST NOT offer a partial order.
+- If there are more or fewer choices than the rule allows, it MUST say in which group, the limit and how many came. If something ran out, it MUST say what. In both cases it MAY show the summary so the person can fix it, but MUST NOT let them confirm until then.
+- If `Total:` differs from the current one, it SHOULD say so and go on. A total that is missing, repeated or cannot be read changes nothing.
 - When it rejects an order, it SHOULD give the reason in a fixed text. The message SHOULD NOT go on to a language model to guess what it meant.
 
 **What it tolerates**
 
 - It SHOULD accept `1x`, `×`, a leading bullet, a trailing period, the first product on the line of `ABP`, and a basket without `/ABP`.
-- A product outside the basket is not loaded, and the reader SHOULD mention it.
+- A product outside the basket is not loaded, and the reader SHOULD mention it. A greeting or other plain text needs no notice.
+- A message that starts with `ABP` but has no quantities, no codes and no `/ABP` MAY be treated as a plain message.
 - A second ABP message before confirmation replaces the first one.
 
 No check can tell that the assistant understood something else and wrote it correctly. That is what the summary and the confirmation are for.

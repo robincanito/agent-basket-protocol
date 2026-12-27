@@ -27,7 +27,7 @@ export function newCode(taken = new Set()) {
   }
 }
 
-/** How names are compared: letters and digits of any script, without accents, case, signs or spaces. */
+/** How names are compared: letters and digits of any script, without accents, case, signs or spaces. "½" is "1/2". */
 export const plain = (name) => fold(String(name)).replace(/[^\p{L}\p{N}]+/gu, "");
 const sameName = (a, b) => plain(a) !== "" && plain(a) === plain(b);
 
@@ -38,7 +38,7 @@ export function amount(text) {
   return parts ? parts[1].replace(/[.,]/g, "") + (parts[2] ? "." + parts[2].padEnd(2, "0") : "") : null;
 }
 
-const fold = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const fold = (text) => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const isQuantity = (text) => /^[1-9][0-9]{0,2}$/.test(text);
 const hasCode = (text) => /\[\s*[a-z]{3,12}\s*\]/i.test(text) || text.split(/\s+/).some((word) => /^(?:[0-9a-f]{6}|[0-9a-f]{8})$/i.test(word));
 const BULLET = /^[-•*]\s+/;
@@ -104,8 +104,9 @@ function frame(text) {
  * Reads the text of a message. The basket is all or nothing: with any error there are no products.
  * `errors` void the order. `issues` are details the business has to ask for again.
  * What is outside the basket never voids it: `outside` has the text that was not used.
+ * `payments`: other values of `Pago:` that the page of the business publishes, in lower case and without accents.
  */
-export function readMessage(text) {
+export function readMessage(text, { payments = [] } = {}) {
   const result = { products: [], details: {}, errors: [], issues: [], outside: [] };
   const parts = frame(String(text).replace(/\r\n?/g, "\n"));
   if (!parts) return { ...result, errors: [{ code: "not_abp", line: 1 }] };
@@ -134,7 +135,7 @@ export function readMessage(text) {
     seen.add(field);
     if (!value) return true;
     const known = VALUES[field];
-    if (known && !known.includes(fold(value))) result.issues.push({ code: "unknown_value", field, ...at });
+    if (known && !known.includes(fold(value)) && !(field === "payment" && payments.includes(fold(value)))) result.issues.push({ code: "unknown_value", field, ...at });
     else if (field === "note" && /https?:\/\/|www\./i.test(value)) result.issues.push({ code: "link_in_note", field, ...at });
     else result.details[field] = known ? fold(value) : value;
     return true;
@@ -191,7 +192,7 @@ export function readLink(link) {
 
 /**
  * Resolves a message against the current catalog of the business. Prices are integers in minor units.
- * catalog: { decimals = 2, products: [{ code, name, price, available, groups: [{ name, units, min, max, choices: [{ code, name, price, available }] }] }] }
+ * catalog: { decimals = 2, products: [{ code, name, price, available, groups: [{ name, units, min, max, choices: [{ code, name, price, available, max }] }] }] }
  * `errors` void the order. `issues` have to be fixed before the person can confirm. `notices` only warn.
  * Call it when the message arrives and again when the person confirms.
  */
@@ -210,7 +211,7 @@ export function resolveOrder(message, catalog) {
     const product = catalog.products.find((p) => p.code === wanted.code);
     if (!product) return fail("unknown_product", ref(wanted.code));
     if (renamed(wanted, product)) return fail("name_mismatch", { ref: product.code, written: wanted.name });
-    if (product.available === false) return fail("unavailable", { ref: product.code });
+    if (product.available === false) issues.push({ code: "unavailable", ...at, ref: product.code });
     const groups = product.groups || [];
     let price = product.price ?? null;
     const chosen = [];
@@ -221,10 +222,11 @@ export function resolveOrder(message, catalog) {
       if (!group) return fail("choice_of_another_product", ref(code));
       const choice = group.choices.find((c) => c.code === code);
       if (renamed(part, choice)) return fail("name_mismatch", { ref: code, written: part.name });
-      if (choice.available === false) return fail("unavailable", { ref: code });
+      if (choice.available === false) issues.push({ code: "unavailable", ...at, ref: code });
       // In 1.1 a missing quantity is 1, and "1 x" before a choice that does not go by units says nothing new.
       const units = !wanted.named ? part.units : group.units ? part.units ?? 1 : part.units === 1 ? null : part.units;
       if (Boolean(group.units) !== (units !== null)) return fail(group.units ? "units_missing" : "units_not_allowed", { ref: code });
+      if ((units ?? 1) > (choice.max ?? Infinity)) issues.push({ code: "too_many_of_a_choice", ...at, group: group.name, ref: code, limit: choice.max, came: units });
       taken.set(group, (taken.get(group) || 0) + (units ?? 1));
       if (price !== null) price = choice.price === null ? null : price + (choice.price ?? 0) * (units ?? 1);
       chosen.push({ code, name: choice.name, units });

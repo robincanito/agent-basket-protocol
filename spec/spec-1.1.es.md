@@ -63,9 +63,9 @@ Opcionales, uno por línea, después del pedido.
 
 | Dato | Valores |
 |---|---|
-| `Total:` | la suma de los productos, sin el envío. Solo dígitos, como `16600`; con centavos, `16600.50` |
+| `Total:` | la suma de los productos, sin el envío. Solo dígitos del 0 al 9, como `16600`; con centavos, `16600.50` |
 | `Entrega:` | `retiro` o `envio` |
-| `Pago:` | `efectivo`, `transferencia` o `link` |
+| `Pago:` | `efectivo`, `transferencia`, `link` u otro que la página publique |
 | `Nombre:` | texto. Un solo nombre por mensaje: para dos personas van dos links |
 | `Direccion:` | texto, con `envio` |
 | `Nota:` | una sola, en una línea, sin enlaces. No cambia productos ni precios |
@@ -93,6 +93,7 @@ Con cuatro letras hay 6.859 códigos bien formados. Un negocio que los agota usa
 - El número va completo, en formato internacional y sin signos.
 - El mensaje va codificado para URL, con `%20` por espacio, `%0A` por salto de línea y `%5B` y `%5D` por los corchetes.
 - El asistente DEBE usar el número de la página, no uno encontrado en otro lado.
+- CONVIENE mostrarlo como un enlace común y no como un botón: con un botón, algunas aplicaciones piden una confirmación de más.
 - CONVIENE mostrar también el mensaje como texto, para copiarlo si el link no abre.
 - Si el pedido cambia, el asistente DEBE dar un link nuevo con el pedido completo.
 
@@ -104,8 +105,9 @@ El formato del link es el de la mensajería, no de ABP: <https://faq.whatsapp.co
 - DEBE leerse sin JavaScript y empezar por las instrucciones.
 - DEBE incluir el nombre del negocio, el número, el comienzo del link, un ejemplo completo y la lista de productos.
 - Cada producto DEBE mostrar el nombre y el código entre corchetes tal como se copian, y su precio. CONVIENE sumar su descripción.
-- Las elecciones van debajo de su producto, con su regla: cuántas se eligen y si van por unidades. CONVIENE decir cuándo un producto no tiene elecciones.
-- Los nombres NO DEBEN llevar corchetes ni signos que corten un link, ni empezar como una cantidad, por ejemplo `2 x 1`.
+- Las elecciones van debajo de su producto, con su regla: cuántas se eligen, si van por unidades y cuántas entran de cada una, si hay un tope. CONVIENE decir cuándo un producto no tiene elecciones.
+- El precio de una elección se suma al del producto y se muestra con `+`. Si en cambio lo reemplaza, como en una variante, la página DEBE decirlo.
+- Los nombres NO DEBEN llevar corchetes ni signos que corten un link, y NO DEBEN ser ni empezar como una cantidad: en vez de `2 x 1` o `2x`, `2x1` o `2-x`.
 - CONVIENE que la página le pida al asistente:
   - dejar los códigos para el mensaje, sin mostrarlos en la charla;
   - mostrar la cuenta cuando hay un tope, como `12 de 12`, y que la persona decida qué sacar;
@@ -123,22 +125,23 @@ Hay una página completa en [example.html](example.html), con un negocio inventa
 **Qué decide**
 
 - DEBE resolver por código exacto, en mayúsculas o minúsculas.
-- DEBE comparar cada nombre con el nombre vigente de su código, y rechazar el pedido si no coinciden. La comparación no tiene en cuenta tildes, mayúsculas, signos ni espacios. El nombre NO DEBE usarse para elegir otro producto.
+- DEBE comparar cada nombre con el nombre vigente de su código, y rechazar el pedido si no coinciden. La comparación no tiene en cuenta tildes, mayúsculas, signos ni espacios, y toma por iguales las formas de un mismo carácter, como `½` y `1/2` (NFKD). El nombre NO DEBE usarse para elegir otro producto.
 - DEBE poner los nombres y precios vigentes, nunca los del mensaje.
 - DEBE comprobar la disponibilidad al llegar el mensaje y otra vez al confirmar.
 - DEBE pedir una confirmación explícita después del resumen.
 
 **Qué frena el pedido**
 
-- **Todo o nada:** si una línea de producto no se puede leer, un código no existe o es de otro producto, o un nombre no coincide, NO DEBE ofrecer un pedido parcial.
-- Si hay más o menos elecciones de las que admite la regla, DEBE decir en qué grupo, el límite y cuántas vinieron. PUEDE mostrar el resumen para que la persona lo corrija, pero NO DEBE dejar que confirme hasta entonces.
-- Si `Total:` no coincide con el vigente, CONVIENE decirlo y seguir. Un total que falta o no se puede leer no cambia nada.
+- **Todo o nada:** si una línea de producto no se puede leer, un código no existe o es de otro producto, un nombre no coincide, o una elección que no va por unidades trae más de 1, NO DEBE ofrecer un pedido parcial.
+- Si hay más o menos elecciones de las que admite la regla, DEBE decir en qué grupo, el límite y cuántas vinieron. Si algo está agotado, DEBE decir qué. En los dos casos PUEDE mostrar el resumen para que la persona lo corrija, pero NO DEBE dejar que confirme hasta entonces.
+- Si `Total:` no coincide con el vigente, CONVIENE decirlo y seguir. Un total que falta, está repetido o no se puede leer no cambia nada.
 - Cuando rechaza un pedido, CONVIENE dar el motivo con un texto fijo. NO CONVIENE pasarle el mensaje a un modelo de lenguaje para que adivine qué quiso decir.
 
 **Qué tolera**
 
 - CONVIENE aceptar `1x`, `×`, una viñeta al comienzo, un punto al final, el primer producto en la línea de `ABP` y un pedido sin `/ABP`.
-- Un producto fuera del pedido no se carga, y CONVIENE avisarlo.
+- Un producto fuera del pedido no se carga, y CONVIENE avisarlo. Un saludo u otro texto común no necesita aviso.
+- Un mensaje que empieza con `ABP` pero no tiene cantidades, códigos ni `/ABP` PUEDE tratarse como un mensaje común.
 - Un segundo mensaje ABP antes de confirmar reemplaza al anterior.
 
 Ningún control puede notar que el asistente entendió otra cosa y la escribió bien. Para eso están el resumen y la confirmación.

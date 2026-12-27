@@ -50,7 +50,6 @@ for (const [name, text, code] of [
   ["a choice of another product", "1 x Cuaderno rayado 7c19e0a4, Rojo c40a17", "choice_of_another_product"],
   ["units left out", "1 x Caja 91f3d2b8, Rojo c40a17", "units_missing"],
   ["units where they do not apply", "1 x Cuaderno rayado 7c19e0a4, 2 x Tapa dura 5b20d1", "units_not_allowed"],
-  ["a product that ran out", "1 x Anotador 3da85f16", "unavailable"],
 ]) {
   test("all or nothing: " + name, () => {
     const { lines, total, errors } = order("1 x Cuaderno rayado 7c19e0a4, Tapa dura 5b20d1\n" + text);
@@ -76,7 +75,8 @@ test("1.1: the name vetoes the code, it never chooses", () => {
   assert.deepEqual(basket("1 x Cuaderno rayado [LXVD]").errors, [{ code: "name_mismatch", product: 1, ref: "LXVD", written: "Cuaderno rayado" }]);
   assert.deepEqual(codes(basket("1 x Cuaderno rayado [TJMC], Tapa dura [VRKG]").errors), ["name_mismatch"]);
   assert.deepEqual(codes(basket("1 x Cuaderno [TJMC], Tapa dura [NBKW]").errors), ["name_mismatch"]);
-  assert.deepEqual([plain("Ñandú 2 l"), plain("Мёд №1"), plain("★ !")], ["nandu2l", "мед1", ""]);
+  assert.deepEqual([plain("Ñandú 2 l"), plain("Мёд 1"), plain("★ !")], ["nandu2l", "мед1", ""]);
+  for (const [a, b] of [["½ docena", "1/2 docena"], ["ﬁltro", "filtro"], ["１２ sobres", "12 sobres"], ["2x1 en lápices", "2 x 1 en lápices"], ["2-x", "2x"]]) assert.equal(plain(a), plain(b), a);
 });
 
 test("1.1: a miscopied code is told apart from one that is gone", () => {
@@ -94,6 +94,25 @@ test("too many or too few choices: the order is shown, and cannot be confirmed y
   assert.deepEqual([over.errors, over.lines.length, over.issues], [[], 1, [{ code: "too_many_choices", product: 1, group: "Colores", limit: 12, came: 13 }]]);
   assert.deepEqual(basket("1 x Cuaderno rayado [TJMC]").issues, [{ code: "too_few_choices", product: 1, group: "Tapa", limit: 1, came: 0 }]);
   assert.deepEqual(codes(order("1 x Caja 91f3d2b8, 6 x Rojo c40a17").issues), ["too_few_choices"]);
+});
+
+test("something that ran out: the order is shown, and cannot be confirmed yet", () => {
+  const { lines, errors, issues } = order("1 x Cuaderno rayado 7c19e0a4, Tapa dura 5b20d1\n1 x Anotador 3da85f16");
+  assert.deepEqual([lines.length, errors, issues], [2, [], [{ code: "unavailable", product: 2, ref: "3da85f16" }]]);
+});
+
+test("a limit for each choice", () => {
+  const limited = { products: [{ ...list.products.find((p) => p.code === "XRBG") }] };
+  limited.products[0].groups = limited.products[0].groups.map((g) => ({ ...g, choices: g.choices.map((c) => ({ ...c, max: 8 })) }));
+  const ask = (red, blue) => resolveOrder(readMessage(`ABP\n1 x Caja de lápices [XRBG], ${red} x Rojo [ZBTG], ${blue} x Azul [CMHC]\n/ABP`), limited);
+  assert.deepEqual(ask(6, 6).issues, []);
+  assert.deepEqual(ask(9, 3).issues, [{ code: "too_many_of_a_choice", product: 1, group: "Colores", ref: "ZBTG", limit: 8, came: 9 }]);
+});
+
+test("a payment the page publishes is accepted", () => {
+  const text = "ABP\n1 x Anotador [LXVD]\n/ABP\nPago: Tarjeta en el local";
+  assert.deepEqual(codes(readMessage(text).issues), ["unknown_value"]);
+  assert.deepEqual(readMessage(text, { payments: ["tarjeta en el local"] }).details, { payment: "tarjeta en el local" });
 });
 
 test("the total only warns", () => {
@@ -151,6 +170,9 @@ test("a page with problems says which", () => {
   assert.match(found("<p>Anotador [LXVD]", "<p>Anotador [TJMC]"), /Repeated product code/);
   assert.match(found("<p>Anotador [LXVD]", "<p>Anotador & más [LXVD]"), /a sign that breaks/);
   assert.match(found("<p>Anotador [LXVD]", "<p>2 x 1 en anotadores [LXVD]"), /starts like a quantity/);
+  assert.match(found("<p>Anotador [LXVD]", "<p>2x [LXVD]"), /is or starts like a quantity/);
+  assert.doesNotMatch(found("<p>Anotador [LXVD]", "<p>2x1 en anotadores [LXVD]"), /quantity/);
+  assert.match(found("<li>Verde [SPRJ]", "<li>Verde 973175"), /mixes 1\.0 and 1\.1 codes: Verde 973175/);
   assert.match(found("<p>Anotador [LXVD] · $ 2.100", "<p>Anotador [LXVD]"), /No price/);
   assert.match(found("<li>Tapa dura [NBKW]", "<li>Tapa dura [KVSB]"), /example link does not work: choice_of_another_product/);
   assert.match(found("<li>Tapa dura [NBKW]", "<li>Tapa rígida [NBKW]"), /example link does not work: name_mismatch/);
