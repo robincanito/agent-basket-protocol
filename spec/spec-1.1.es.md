@@ -102,6 +102,7 @@ El formato del link es el de la mensajería, no de ABP: <https://faq.whatsapp.co
 ## 5. Página para asistentes
 
 - CONVIENE publicarla en `llm/`, debajo de la dirección de la carta.
+- CONVIENE que la carta la anuncie en su `<head>`, para que un asistente que entra por la carta la encuentre: `<link rel="alternate" type="text/html" href="<dirección de la página>" title="Pedidos con asistentes de IA">`.
 - DEBE leerse sin JavaScript y empezar por las instrucciones.
 - DEBE incluir el nombre del negocio, el número, el comienzo del link, un ejemplo completo y la lista de productos.
 - Cada producto DEBE mostrar el nombre y el código entre corchetes tal como se copian, y su precio. CONVIENE sumar su descripción.
@@ -176,7 +177,6 @@ Un lector 1.x DEBE aceptar los mensajes de toda versión 1 anterior. Un cambio i
 
 - Los datos y sus valores están solo en castellano.
 - El mensaje no dice qué versión usa.
-- No hay una forma acordada de anunciar la página desde la carta.
 
 ## 10. Licencia y marcas
 

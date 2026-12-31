@@ -102,6 +102,7 @@ The link format belongs to the messaging service, not to ABP: <https://faq.whats
 ## 5. Assistant page
 
 - It SHOULD be published at `llm/`, under the address of the menu.
+- The menu SHOULD announce it in its `<head>`, so that an assistant that starts from the menu can find it: `<link rel="alternate" type="text/html" href="<address of the page>" title="Orders with AI assistants">`.
 - It MUST be readable without JavaScript and start with the instructions.
 - It MUST include the business name, the number, the beginning of the link, a complete example and the product list.
 - Each product MUST show its name and its code in brackets exactly as they are copied, and its price. Its description SHOULD be included.
@@ -176,7 +177,6 @@ A 1.x reader MUST accept messages from every earlier version 1. An incompatible 
 
 - Labels and values exist only in Spanish.
 - The message does not state its version.
-- There is no agreed way to announce the page from the menu.
 
 ## 10. License and trademarks
 
