@@ -2,7 +2,7 @@
 
 A lightweight protocol for agentic commerce by message: an assistant prepares the order and a person confirms it. Created by [ArgentoBot](https://argentobot.com).
 
-**Version 1.1, December 2026. Draft:** it may change until businesses have used it with real orders. [1.0](spec-1.0.en.md) stays valid, and 1.1 readers accept its messages.
+**Version 1.1, December 2026.** [1.0](spec-1.0.en.md) stays valid, and 1.1 readers accept its messages.
 
 ABP lets an AI assistant prepare an order for a person, with no API on the business side and nothing for the person to install. An order is anything a person picks from a list: products, services or appointments. The business publishes a plain text page. The assistant reads it and builds a messaging link with the order already written. The person opens it, sends it and confirms.
 

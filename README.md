@@ -6,7 +6,7 @@ An order is anything a person picks from a list: products, services or appointme
 
 The business needs a page and a messaging number. The person installs nothing.
 
-> **Version 1.1, draft**, December 2026: shorter codes, and a name and a total that catch mistakes. It may change until businesses have used it with real orders. [1.0](spec/spec-1.0.en.md) stays valid, and 1.1 readers accept its messages. [What changed](spec/spec-1.1.en.md#8-versions).
+> **Version 1.1**, December 2026: shorter codes, and a name and a total that catch mistakes. [1.0](spec/spec-1.0.en.md) stays valid, and 1.1 readers accept its messages. [What changed](spec/spec-1.1.en.md#8-versions).
 
 ## Where it fits in agentic commerce
 

@@ -2,7 +2,7 @@
 
 Un protocolo liviano de comercio agéntico por mensaje: un asistente arma el pedido y una persona lo confirma. Creado por [ArgentoBot](https://argentobot.com).
 
-**Versión 1.1, diciembre de 2026. Borrador:** puede cambiar hasta que se haya usado con pedidos reales. La [1.0](spec-1.0.es.md) sigue valiendo, y los lectores 1.1 aceptan sus mensajes.
+**Versión 1.1, diciembre de 2026.** La [1.0](spec-1.0.es.md) sigue valiendo, y los lectores 1.1 aceptan sus mensajes.
 
 ABP permite que un asistente de inteligencia artificial arme un pedido para una persona, sin que el negocio tenga una API ni la persona instale nada. Un pedido es cualquier cosa que se elige de una lista: productos, servicios o turnos. El negocio publica una página de texto. El asistente la lee y arma un link de mensajería con el pedido escrito. La persona lo abre, lo manda y confirma.
 
